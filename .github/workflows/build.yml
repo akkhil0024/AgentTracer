@@ -1,0 +1,17 @@
+name: Build SDK
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e . build
+      - run: python -m unittest discover -s tests
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agenttrace-provenance
+          path: dist/
