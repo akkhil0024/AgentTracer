@@ -8,3 +8,6 @@ requires-python = ">=3.11"
 dependencies = ["temporalio>=1.8,<2", "asyncpg>=0.29,<1", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2,<3"]
 [tool.setuptools.packages.find]
 include = ["agenttrace*"]
+
+[tool.setuptools.package-data]
+agenttrace = ["ui.html"]
