@@ -36,3 +36,15 @@ async def lineage(trace_id: str):
     events = [dict(seq=r["seq"],event=json.loads(r["payload"]),previous_hash=r["previous_hash"],digest=r["digest"],recorded_at=r["recorded_at"]) for r in rows]
     edges = [{"parent":r["event"]["parent_span_id"],"child":r["event"]["span_id"]} for r in events if r["event"]["kind"]=="agent.start" and r["event"]["parent_span_id"]]
     return {"trace_id":trace_id,"hash_chain_valid":verify(events),"events":events,"edges":edges}
+
+from fastapi.responses import HTMLResponse
+from importlib.resources import files
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def explorer():
+    return files("agenttrace").joinpath("ui.html").read_text(encoding="utf-8")
+
+@app.get("/governance/traces")
+async def recent_traces():
+    rows = await app.state.pool.fetch("SELECT trace_id, count(*) AS event_count, max(recorded_at) AS last_seen FROM provenance GROUP BY trace_id ORDER BY last_seen DESC LIMIT 100")
+    return {"traces": [dict(r) for r in rows]}
